@@ -3,7 +3,7 @@
  */
 package com.github.stevecalder.adventofcode2026;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.github.stevecalder.adventofcode2026.puzzles.Puzzle;
@@ -19,27 +19,38 @@ import com.github.stevecalder.adventofcode2026.puzzles.PuzzleDay6;
 import com.github.stevecalder.adventofcode2026.puzzles.PuzzleDay7;
 import com.github.stevecalder.adventofcode2026.puzzles.PuzzleDay8;
 import com.github.stevecalder.adventofcode2026.puzzles.PuzzleDay9;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
+import com.github.stevecalder.adventofcode2026.util.Config;
+import com.github.stevecalder.adventofcode2026.util.InputUtil;
 
 public class AdventOfCode {
-    public static void main(String[] args) {
-        Injector injector = Guice.createInjector(new AdventOfCodeModule());
+    public static void main(String[] args) throws Exception {
+        boolean sample = Arrays.asList(args).contains("--sample");
 
-        List<Class<? extends Puzzle>> puzzles = getPuzzles();
+        List<String> dayArgs = Arrays.stream(args).filter(arg -> !arg.equals("--sample")).toList();
 
-        if (args.length > 0) {
-            int day = Integer.parseInt(args[0]);
+        if (dayArgs.size() > 1) {
+            throw new IllegalArgumentException("Usage: [day] [--sample]");
+        }
 
-            if (day < 1 || day > 12) {
-                throw new RuntimeException("Please select a day between 1 and 12");
+        Config config = ConfigLoader.load();
+        InputUtil inputUtil = sample
+                ? new InputUtil(config, ConfigLoader.findFile("sample.txt"))
+                : new InputUtil(config);
+
+        List<PuzzleFactory> puzzles = getPuzzles();
+
+        if (!dayArgs.isEmpty()) {
+            int day = Integer.parseInt(dayArgs.get(0));
+
+            if (day < 1 || day > puzzles.size()) {
+                throw new RuntimeException("Please select a day between 1 and " + puzzles.size());
             }
 
-            Puzzle puzzle = injector.getInstance(puzzles.get(day - 1));
+            Puzzle puzzle = puzzles.get(day - 1).create(inputUtil);
             runPuzzle(puzzle);
         } else {
-            for (Class<? extends Puzzle> puzzleClass : puzzles) {
-                Puzzle puzzle = injector.getInstance(puzzleClass);
+            for (PuzzleFactory factory : puzzles) {
+                Puzzle puzzle = factory.create(inputUtil);
                 runPuzzle(puzzle);
             }
         }
@@ -47,26 +58,29 @@ public class AdventOfCode {
     }
 
     private static void runPuzzle(Puzzle puzzle) {
-        puzzle.Puzzle1();
-        puzzle.Puzzle2();
+        System.out.println(puzzle.part1());
+        System.out.println(puzzle.part2());
     }
 
-    private static List<Class<? extends Puzzle>> getPuzzles() {
-        List<Class<? extends Puzzle>> puzzles = new ArrayList<>();
-
-        puzzles.add(PuzzleDay1.class);
-        puzzles.add(PuzzleDay2.class);
-        puzzles.add(PuzzleDay3.class);
-        puzzles.add(PuzzleDay4.class);
-        puzzles.add(PuzzleDay5.class);
-        puzzles.add(PuzzleDay6.class);
-        puzzles.add(PuzzleDay7.class);
-        puzzles.add(PuzzleDay8.class);
-        puzzles.add(PuzzleDay9.class);
-        puzzles.add(PuzzleDay10.class);
-        puzzles.add(PuzzleDay11.class);
-        puzzles.add(PuzzleDay12.class);
-
-        return puzzles;
+    private static List<PuzzleFactory> getPuzzles() {
+        return List.of(
+                PuzzleDay1::new,
+                PuzzleDay2::new,
+                PuzzleDay3::new,
+                PuzzleDay4::new,
+                PuzzleDay5::new,
+                PuzzleDay6::new,
+                PuzzleDay7::new,
+                PuzzleDay8::new,
+                PuzzleDay9::new,
+                PuzzleDay10::new,
+                PuzzleDay11::new,
+                PuzzleDay12::new);
     }
+
+    @FunctionalInterface
+    private interface PuzzleFactory {
+        Puzzle create(InputUtil inputUtil) throws Exception;
+    }
+
 }

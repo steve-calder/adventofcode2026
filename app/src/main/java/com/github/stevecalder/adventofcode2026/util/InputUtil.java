@@ -11,18 +11,28 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
-import com.google.inject.Inject;
-
 public class InputUtil {
 
-    private Config config;
+    private final Config config;
+    private final Path samplePath;
 
-    @Inject
     public InputUtil(Config config) {
+        this(config, null);
+    }
+
+    public InputUtil(Config config, Path samplePath) {
         this.config = config;
+        this.samplePath = samplePath;
     }
 
     public String getInputPath(String day) throws IOException, InterruptedException {
+        if (samplePath != null) {
+            if (!Files.isRegularFile(samplePath)) {
+                throw new IOException("Sample input file not found: " + samplePath);
+            }
+            return samplePath.toString();
+        }
+
         Path path = Paths.get(this.config.directory());
 
         if (!Files.isDirectory(path)) {
@@ -50,11 +60,13 @@ public class InputUtil {
                 .header("Cookie", "session=" + this.config.session())
                 .GET().build();
 
-        HttpResponse<Path> response = client.send(request, HttpResponse.BodyHandlers.ofFile(destPath));
+        HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
 
         if (response.statusCode() != 200) {
             throw new IOException("Download for input file failed with HTTP status: " + response.statusCode());
         }
+
+        Files.write(destPath, response.body());
     }
 
     public List<String> getInput(String day) throws IOException, InterruptedException {

@@ -11,11 +11,11 @@ public abstract class Puzzle {
         this.inputUtil = inputUtil;
     }
 
-    public void Puzzle1() {
-        System.out.println("Puzzle1 is not yet implemented for Day " + day);
+    public Object part1() {
+        return "Part 1 is not yet implemented for Day " + day;
     }
 
-    public void Puzzle2() {
-        System.out.println("Puzzle2 is not yet implemented for Day " + day);
+    public Object part2() {
+        return "Part 2 is not yet implemented for Day " + day;
     }
 }
