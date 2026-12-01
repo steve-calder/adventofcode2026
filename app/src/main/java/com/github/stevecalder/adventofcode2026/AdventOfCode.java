@@ -58,8 +58,8 @@ public class AdventOfCode {
     }
 
     private static void runPuzzle(Puzzle puzzle) {
-        System.out.println(puzzle.part1());
-        System.out.println(puzzle.part2());
+        System.out.println("The answer for Day " + puzzle.getDay() + " Part 1 is: " + puzzle.part1());
+        System.out.println("The answer for Day " + puzzle.getDay() + " Part 2 is: " + puzzle.part2());
     }
 
     private static List<PuzzleFactory> getPuzzles() {

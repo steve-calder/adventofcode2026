@@ -18,4 +18,8 @@ public abstract class Puzzle {
     public Object part2() {
         return "Part 2 is not yet implemented for Day " + day;
     }
+
+    public int getDay() {
+        return this.day;
+    }
 }
