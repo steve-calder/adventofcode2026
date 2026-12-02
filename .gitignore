@@ -30,4 +30,5 @@ replay_pid*
 build
 
 config.yaml
+input
 app/input
