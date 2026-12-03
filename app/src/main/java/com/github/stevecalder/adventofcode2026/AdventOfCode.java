@@ -58,8 +58,17 @@ public class AdventOfCode {
     }
 
     private static void runPuzzle(Puzzle puzzle) {
-        System.out.println("The answer for Day " + puzzle.getDay() + " Part 1 is: " + puzzle.part1());
-        System.out.println("The answer for Day " + puzzle.getDay() + " Part 2 is: " + puzzle.part2());
+        long start = System.nanoTime();
+        Object part1Answer = puzzle.part1();
+        long part1Elapsed = System.nanoTime() - start;
+        System.out.printf("The answer for Day %d Part 1 is: %s (%.3f ms)%n",
+                puzzle.getDay(), part1Answer, part1Elapsed / 1_000_000.0);
+
+        start = System.nanoTime();
+        Object part2Answer = puzzle.part2();
+        long part2Elapsed = System.nanoTime() - start;
+        System.out.printf("The answer for Day %d Part 2 is: %s (%.3f ms)%n",
+                puzzle.getDay(), part2Answer, part2Elapsed / 1_000_000.0);
     }
 
     private static List<PuzzleFactory> getPuzzles() {
