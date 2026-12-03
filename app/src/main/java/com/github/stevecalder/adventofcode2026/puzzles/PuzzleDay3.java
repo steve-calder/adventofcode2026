@@ -7,7 +7,7 @@ import com.github.stevecalder.adventofcode2026.util.InputUtil;
 
 public class PuzzleDay3 extends Puzzle {
     private List<String> input;
-    private Character[][] map;
+    private char[][] map;
     private int mapWidth;
 
     public PuzzleDay3(InputUtil inputUtil) throws IOException, InterruptedException {
@@ -16,7 +16,7 @@ public class PuzzleDay3 extends Puzzle {
         this.input = inputUtil.getInput("3");
         this.mapWidth = input.get(0).length();
 
-        this.map = new Character[input.size()][this.mapWidth];
+        this.map = new char[input.size()][this.mapWidth];
         for (int i = 0; i < input.size(); i++) {
             String line = input.get(i);
             for (int j = 0; j < line.length(); j++) {
@@ -32,18 +32,11 @@ public class PuzzleDay3 extends Puzzle {
         for (int squareSize = 1; squareSize < this.mapWidth; squareSize++) {
             for (int i = 0; i < this.map.length - squareSize; i++) {
                 for (int j = 0; j < this.map.length - squareSize; j++) {
-                    if (this.map[j][i] == '#') {
-                        int trees = 1;
-                        if (this.map[j + squareSize][i] == '#')
-                            trees++;
-                        if (this.map[j][i + squareSize] == '#')
-                            trees++;
-                        if (this.map[j + squareSize][i + squareSize] == '#')
-                            trees++;
-
-                        if (trees == 4) {
-                            squareCount++;
-                        }
+                    if (this.map[j][i] == '#'
+                            && this.map[j + squareSize][i] == '#'
+                            && this.map[j][i + squareSize] == '#'
+                            && this.map[j + squareSize][i + squareSize] == '#') {
+                        squareCount++;
                     }
                 }
             }
@@ -60,18 +53,11 @@ public class PuzzleDay3 extends Puzzle {
             for (int i = 0; i < this.map.length - squareSize; i++) {
                 for (int j = 0; j < this.map.length - squareSize; j++) {
                     for (int rotation = 0; rotation < squareSize; rotation++) {
-                        if (j + rotation < this.mapWidth && this.map[j + rotation][i] == '#') {
-                            int trees = 1;
-                            if (i + rotation < this.mapWidth && this.map[j + squareSize][i + rotation] == '#')
-                                trees++;
-                            if (this.map[j][i + squareSize - rotation] == '#')
-                                trees++;
-                            if (this.map[j + squareSize - rotation][i + squareSize] == '#')
-                                trees++;
-
-                            if (trees == 4) {
-                                squareCount++;
-                            }
+                        if (this.map[j + rotation][i] == '#'
+                                && this.map[j + squareSize][i + rotation] == '#'
+                                && this.map[j][i + squareSize - rotation] == '#'
+                                && this.map[j + squareSize - rotation][i + squareSize] == '#') {
+                            squareCount++;
                         }
                     }
                 }
