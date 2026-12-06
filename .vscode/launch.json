@@ -10,7 +10,15 @@
       "request": "launch",
       "mainClass": "com.github.stevecalder.adventofcode2026.AdventOfCode",
       "projectName": "app",
-      "args": "1"
+      "args": "6"
+    },
+    {
+      "type": "java",
+      "name": "AdventOfCode Sample",
+      "request": "launch",
+      "mainClass": "com.github.stevecalder.adventofcode2026.AdventOfCode",
+      "projectName": "app",
+      "args": "6 --sample"
     }
   ]
 }
