@@ -8,18 +8,15 @@ public class FromLocation implements Location {
     private int yOffset;
     private String offsetId;
     private Map<String, Location> locationMap;
-    private Map<String, String> aliasMap;
 
     private Coords coords = null;
 
-    public FromLocation(String id, int xOffset, int yOffset, String offsetId, Map<String, Location> locationMap,
-            Map<String, String> aliasMap) {
+    public FromLocation(String id, int xOffset, int yOffset, String offsetId, Map<String, Location> locationMap) {
         this.id = id;
         this.xOffset = xOffset;
         this.yOffset = yOffset;
         this.offsetId = offsetId;
         this.locationMap = locationMap;
-        this.aliasMap = aliasMap;
     }
 
     @Override
@@ -28,14 +25,7 @@ public class FromLocation implements Location {
             return coords;
         }
 
-        Coords offsetCoords;
-
-        if (this.locationMap.containsKey(offsetId)) {
-            offsetCoords = this.locationMap.get(offsetId).getCoords();
-        } else {
-            offsetCoords = this.locationMap.get(this.aliasMap.get(offsetId)).getCoords();
-            this.locationMap.put(offsetId, new AtLocation(offsetId, offsetCoords));
-        }
+        Coords offsetCoords = this.locationMap.get(offsetId).getCoords();
 
         int x = offsetCoords.x() + xOffset;
         int y = offsetCoords.y() + yOffset;
