@@ -20,6 +20,7 @@ import com.google.common.graph.EndpointPair;
 import com.google.common.graph.MutableValueGraph;
 import com.google.common.graph.ValueGraph;
 import com.google.common.graph.ValueGraphBuilder;
+import com.microsoft.z3.*;
 
 public class PuzzleDay7 extends Puzzle {
     private List<String> input;
@@ -42,12 +43,15 @@ public class PuzzleDay7 extends Puzzle {
     @Override
     public Object part2() {
 
-        MutableValueGraph<String, String> graph = ValueGraphBuilder.directed().build();
-        Map<String, Coords> coordsMap = new HashMap<>();
+        Context ctx = new Context();
+        Solver xSolver = ctx.mkSolver();
+        Solver ySolver = ctx.mkSolver();
 
         Pattern atPattern = Pattern.compile("([A-Z]+) is at (\\d+),(\\d+)");
         Pattern betweenPattern = Pattern.compile("([A-Z]+) is between ([A-Z]+) and ([A-Z]+)");
         Pattern fromPattern = Pattern.compile("([A-Z]+) is ([\\+\\-]\\d+),([\\+\\-]\\d+) from ([A-Z]+)");
+
+        Map<String, RealExpr> variableMap = new HashMap<>();
 
         for (String line : input) {
             if (atPattern.matcher(line).matches()) {
@@ -58,8 +62,19 @@ public class PuzzleDay7 extends Puzzle {
                 int x = Integer.parseInt(matcher.group(2));
                 int y = Integer.parseInt(matcher.group(3));
 
-                coordsMap.put(id, new Coords(x, y));
-                graph.addNode(id);
+                if (!variableMap.containsKey(id + "_x")) {
+                    variableMap.put(id + "_x", ctx.mkRealConst(id + "_x"));
+                }
+                if (!variableMap.containsKey(id + "_y")) {
+                    variableMap.put(id + "_y", ctx.mkRealConst(id + "_y"));
+                }
+
+                RealExpr xVar = variableMap.get(id + "_x");
+                RealExpr yVar = variableMap.get(id + "_y");
+
+                xSolver.add(ctx.mkEq(xVar, ctx.mkReal(x)));
+                ySolver.add(ctx.mkEq(yVar, ctx.mkReal(y)));
+
             } else if (betweenPattern.matcher(line).matches()) {
                 Matcher matcher = betweenPattern.matcher(line);
                 matcher.find();
@@ -68,18 +83,41 @@ public class PuzzleDay7 extends Puzzle {
                 String id1 = matcher.group(2);
                 String id2 = matcher.group(3);
 
-                if (!coordsMap.containsKey(id)) {
-                    coordsMap.put(id, null);
+                if (!variableMap.containsKey(id + "_x")) {
+                    variableMap.put(id + "_x", ctx.mkRealConst(id + "_x"));
                 }
-                if (!coordsMap.containsKey(id1)) {
-                    coordsMap.put(id1, null);
+                if (!variableMap.containsKey(id + "_y")) {
+                    variableMap.put(id + "_y", ctx.mkRealConst(id + "_y"));
                 }
-                if (!coordsMap.containsKey(id2)) {
-                    coordsMap.put(id2, null);
+                if (!variableMap.containsKey(id1 + "_x")) {
+                    variableMap.put(id1 + "_x", ctx.mkRealConst(id1 + "_x"));
+                }
+                if (!variableMap.containsKey(id1 + "_y")) {
+                    variableMap.put(id1 + "_y", ctx.mkRealConst(id1 + "_y"));
+                }
+                if (!variableMap.containsKey(id2 + "_x")) {
+                    variableMap.put(id2 + "_x", ctx.mkRealConst(id2 + "_x"));
+                }
+                if (!variableMap.containsKey(id2 + "_y")) {
+                    variableMap.put(id2 + "_y", ctx.mkRealConst(id2 + "_y"));
                 }
 
-                graph.putEdgeValue(id, id1, "between");
-                graph.putEdgeValue(id, id2, "between");
+                RealExpr xVar = variableMap.get(id + "_x");
+                RealExpr yVar = variableMap.get(id + "_y");
+                RealExpr xVar1 = variableMap.get(id1 + "_x");
+                RealExpr yVar1 = variableMap.get(id1 + "_y");
+                RealExpr xVar2 = variableMap.get(id2 + "_x");
+                RealExpr yVar2 = variableMap.get(id2 + "_y");
+
+                BoolExpr eq1 = ctx.mkEq(
+                        ctx.mkAdd(xVar1, xVar2),
+                        ctx.mkMul(ctx.mkReal(2), xVar));
+                BoolExpr eq2 = ctx.mkEq(
+                        ctx.mkAdd(yVar1, yVar2),
+                        ctx.mkMul(ctx.mkReal(2), yVar));
+
+                xSolver.add(eq1);
+                ySolver.add(eq2);
             } else if (fromPattern.matcher(line).matches()) {
                 Matcher matcher = fromPattern.matcher(line);
                 matcher.find();
@@ -89,124 +127,43 @@ public class PuzzleDay7 extends Puzzle {
                 int yOffset = Integer.parseInt(matcher.group(3).replace("+", ""));
                 String offsetId = matcher.group(4);
 
-                if (!coordsMap.containsKey(id)) {
-                    coordsMap.put(id, null);
+                if (!variableMap.containsKey(id + "_x")) {
+                    variableMap.put(id + "_x", ctx.mkRealConst(id + "_x"));
                 }
-                if (!coordsMap.containsKey(offsetId)) {
-                    coordsMap.put(offsetId, null);
+                if (!variableMap.containsKey(id + "_y")) {
+                    variableMap.put(id + "_y", ctx.mkRealConst(id + "_y"));
+                }
+                if (!variableMap.containsKey(offsetId + "_x")) {
+                    variableMap.put(offsetId + "_x", ctx.mkRealConst(offsetId + "_x"));
+                }
+                if (!variableMap.containsKey(offsetId + "_y")) {
+                    variableMap.put(offsetId + "_y", ctx.mkRealConst(offsetId + "_y"));
                 }
 
-                graph.putEdgeValue(id, offsetId, "" + xOffset + "," + yOffset + "");
+                RealExpr xVar = variableMap.get(id + "_x");
+                RealExpr yVar = variableMap.get(id + "_y");
+                RealExpr xOffsetVar = variableMap.get(offsetId + "_x");
+                RealExpr yOffsetVar = variableMap.get(offsetId + "_y");
+
+                xSolver.add(ctx.mkEq(xVar, ctx.mkAdd(xOffsetVar, ctx.mkReal(xOffset))));
+                ySolver.add(ctx.mkEq(yVar, ctx.mkAdd(yOffsetVar, ctx.mkReal(yOffset))));
             }
         }
 
-        while (coordsMap.get("X") == null) {
-            int numNulls = this.countNulls(coordsMap);
-            System.out.println(numNulls);
-            idLoop: for (String id : coordsMap.keySet()) {
-                if (coordsMap.get(id) == null) {
-                    Set<EndpointPair<String>> edges = graph.incidentEdges(id);
-                    List<String> betweenNodes = new ArrayList<>();
+        if (xSolver.check() == Status.SATISFIABLE && ySolver.check() == Status.SATISFIABLE) {
+            Model xModel = xSolver.getModel();
+            Model yModel = ySolver.getModel();
 
-                    for (EndpointPair<String> edge : edges) {
-                        String val = graph.edgeValue(edge).get();
+            RealExpr xVar = variableMap.get("X_x");
+            RealExpr yVar = variableMap.get("X_y");
 
-                        if (val.contains(",") && edge.nodeU().equals(id)
-                                && coordsMap.get(edge.nodeV()) != null) {
-                            String[] nums = val.split(",");
-                            int x = coordsMap.get(edge.nodeV()).x() + Integer.parseInt(nums[0]);
-                            int y = coordsMap.get(edge.nodeV()).y() + Integer.parseInt(nums[1]);
+            RatNum xValue = (RatNum) xModel.evaluate(xVar, false);
+            RatNum yValue = (RatNum) yModel.evaluate(yVar, false);
 
-                            coordsMap.put(id, new Coords(x, y));
-                            continue idLoop;
-                        } else if (val.contains(",") && edge.nodeV().equals(id)
-                                && coordsMap.get(edge.nodeU()) != null) {
-                            String[] nums = val.split(",");
-                            int x = coordsMap.get(edge.nodeU()).x() - Integer.parseInt(nums[0]);
-                            int y = coordsMap.get(edge.nodeU()).y() - Integer.parseInt(nums[1]);
-
-                            coordsMap.put(id, new Coords(x, y));
-                        } else if (val.equals("between") && edge.nodeU().equals(id)) {
-                            betweenNodes.add(edge.nodeV());
-                        } else if (val.equals("between") && edge.nodeV().equals(id)
-                                && coordsMap.get(edge.nodeU()) != null) {
-                            String upstreamId = edge.nodeU();
-                            Set<EndpointPair<String>> upstreamEdges = graph.incidentEdges(upstreamId);
-                            for (EndpointPair<String> upstreamEdge : upstreamEdges) {
-                                String otherId = upstreamEdge.nodeV();
-                                if (otherId.equals(id)) {
-                                    continue;
-                                }
-
-                                String upstreamVal = graph.edgeValue(edge).get();
-
-                                if (upstreamVal.equals("between") && coordsMap.get(otherId) != null) {
-                                    Coords upstreamCoords = coordsMap.get(upstreamId);
-                                    Coords otherCoords = coordsMap.get(otherId);
-
-                                    int x = (upstreamCoords.x() * 2) - otherCoords.x();
-                                    int y = (upstreamCoords.y() * 2) - otherCoords.y();
-
-                                    coordsMap.put(id, new Coords(x, y));
-                                }
-                            }
-                        }
-                    }
-
-                    if (betweenNodes.size() == 2) {
-                        if (coordsMap.get(betweenNodes.get(0)) != null && coordsMap.get(betweenNodes.get(1)) != null) {
-                            int x = (coordsMap.get(betweenNodes.get(0)).x() + coordsMap.get(betweenNodes.get(1)).x())
-                                    / 2;
-                            int y = (coordsMap.get(betweenNodes.get(0)).y() + coordsMap.get(betweenNodes.get(1)).y())
-                                    / 2;
-
-                            coordsMap.put(id, new Coords(x, y));
-                            continue idLoop;
-                        }
-                    } else if (betweenNodes.size() > 2) {
-                        System.out.println("whhahht");
-                    }
-                }
-            }
+            return "" + xValue + "," + yValue;
+        } else {
+            return "No solution found.";
         }
-
-        return 0;
-    }
-
-    public int countNulls(Map<String, Coords> coordsMap) {
-        int i = 0;
-
-        for (Entry<String, Coords> e : coordsMap.entrySet()) {
-            if (e.getValue() == null) {
-                i++;
-            }
-        }
-
-        return i;
-    }
-
-    public static <N> String toDot(ValueGraph<N, ?> graph) {
-        String graphType = graph.isDirected() ? "digraph" : "graph";
-        String connector = graph.isDirected() ? " -> " : " -- ";
-        StringBuilder sb = new StringBuilder(graphType).append(" G {\n");
-
-        for (N node : graph.nodes()) {
-            sb.append("  \"").append(escape(node)).append("\";\n");
-        }
-        for (EndpointPair<N> edge : graph.edges()) {
-            sb.append("  \"")
-                    .append(escape(edge.nodeU()))
-                    .append("\"")
-                    .append(connector)
-                    .append("\"")
-                    .append(escape(edge.nodeV()))
-                    .append("\";\n");
-        }
-        return sb.append("}").toString();
-    }
-
-    private static String escape(Object obj) {
-        return String.valueOf(obj).replace("\"", "\\\"");
     }
 
     private Map<String, Location> init() {

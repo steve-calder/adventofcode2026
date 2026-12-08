@@ -24,6 +24,7 @@ dependencies {
     // This dependency is used by the application.
     implementation(libs.guava)
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.18.2")
+    implementation("tools.aqua:z3-turnkey:4.14.1")
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
