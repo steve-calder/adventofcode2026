@@ -40,36 +40,44 @@ public class PuzzleDay8 extends Puzzle {
 
     @Override
     public Object part2() {
-        // long actualStart = start + 100000000000000L;
-        // long actualStringLength = length + actualStart;
-        // String s = this.seed;
+        long actualStart = start + 100000000000000L;
+        String s = this.seed;
 
-        // for (long i = 0; s.length() < actualStringLength; i++) {
-        // String sub = s.substring(i, 2 * i + 1);
-        // sub = new StringBuilder(sub).reverse().toString();
-        // s = s + sub;
+        for (int i = 0; s.length() < this.length + this.seed.length(); i++) {
+            String sub = s.substring(i, 2 * i + 1);
+            sub = new StringBuilder(sub).reverse().toString();
+            s = s + sub;
+        }
 
-        // if (sub.startsWith(this.seed)) {
-        // System.out.println("found the seed!");
-        // }
-        // }
+        String password = "";
+        for (int i = 0; i < length; i++) {
+            long start = (actualStart - this.seed.length()) + i;
+            while (true) {
+                long upperTriangular = nearestUpperTriangular(start);
+                long triangularNum = getTriangularNum(upperTriangular);
 
-        // return s.substring(this.start - 1, this.stringLength - 1);
-        return 0;
-    }
+                long charPositionOffset = triangularNum - start;
+                long charPosition = upperTriangular + charPositionOffset - this.seed.length();
 
-    public long triangularNumber(long l) {
-        double[] coefficients = { 1.0, 1.0, -1 * l * 2 };
-        LaguerreSolver solver = new LaguerreSolver();
-        Complex[] roots = solver.solveAllComplex(coefficients, 0.0);
+                start = charPosition;
 
-        for (Complex root : roots) {
-            if (root.getReal() > 0) {
-                return (long) Math.ceil(root.getReal());
+                if (charPosition + this.seed.length() - 1 < s.length()) {
+                    password += s.charAt((int) (charPosition + this.seed.length() - 1));
+                    break;
+                }
             }
         }
 
-        throw new RuntimeException("Triangular math failed!?!?!?!");
+        return password;
+
+    }
+
+    private long nearestUpperTriangular(long target) {
+        return (long) Math.ceil((Math.sqrt(8L * target + 1L) - 1.0) / 2.0);
+    }
+
+    private long getTriangularNum(long n) {
+        return (n * (n + 1L) / 2L);
     }
 
 }
