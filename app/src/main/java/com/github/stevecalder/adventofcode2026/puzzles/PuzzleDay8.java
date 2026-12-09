@@ -3,9 +3,6 @@ package com.github.stevecalder.adventofcode2026.puzzles;
 import java.io.IOException;
 import java.util.List;
 
-import org.apache.commons.math3.analysis.solvers.LaguerreSolver;
-import org.apache.commons.math3.complex.Complex;
-
 import com.github.stevecalder.adventofcode2026.util.InputUtil;
 
 public class PuzzleDay8 extends Puzzle {
