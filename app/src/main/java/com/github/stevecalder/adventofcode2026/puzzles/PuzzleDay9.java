@@ -1,16 +1,24 @@
 package com.github.stevecalder.adventofcode2026.puzzles;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 
 import com.github.stevecalder.adventofcode2026.util.InputUtil;
 
 public class PuzzleDay9 extends Puzzle {
     private List<String> input;
+
+    private Set<Character> topBits = Set.of('|', 'F', '7');
+    private Set<Character> bottomBits = Set.of('|', 'J', 'L');
+    private Set<Character> leftBits = Set.of('-', 'F', 'L');
+    private Set<Character> rightBits = Set.of('-', 'J', '7');
 
     public PuzzleDay9(InputUtil inputUtil) throws IOException, InterruptedException {
         super(9, inputUtil);
@@ -23,11 +31,6 @@ public class PuzzleDay9 extends Puzzle {
         char[][] board = init();
 
         boolean fixed = false;
-
-        Set<Character> topBits = Set.of('|', 'F', '7');
-        Set<Character> bottomBits = Set.of('|', 'J', 'L');
-        Set<Character> leftBits = Set.of('-', 'F', 'L');
-        Set<Character> rightBits = Set.of('-', 'J', '7');
 
         do {
             fixed = false;
@@ -123,7 +126,7 @@ public class PuzzleDay9 extends Puzzle {
 
         Map<String, Set<Character>> possibilitiesMap = new HashMap<>();
 
-        do {
+        for (int x = 0; x < 10; x++) {
             for (int r = 0; r < board.length; r++) {
                 for (int c = 0; c < board[0].length; c++) {
                     if (board[r][c] != '.') {
@@ -132,8 +135,6 @@ public class PuzzleDay9 extends Puzzle {
                         }
                         continue;
                     }
-
-                    Set<Character> possiblePieces = new HashSet<>(Set.of('|', '-', 'F', '7', 'L', 'J'));
 
                     if (r - 1 >= 0 && r + 1 < board.length && topBits.contains(board[r - 1][c]) && bottomBits.contains(board[r + 1][c])) {
                         board[r][c] = '|';
@@ -165,41 +166,284 @@ public class PuzzleDay9 extends Puzzle {
                         continue;
                     }
 
-                    if (r - 1 < 0 || board[r - 1][c] == '#' || board[r - 1][c] == 'L' || board[r - 1][c] == 'J' || board[r - 1][c] == '-') {
-                        possiblePieces.remove('|');
-                        possiblePieces.remove('L');
-                        possiblePieces.remove('J');
-                    }
+                    Set<Character> possiblePieces;
 
-                    if (c - 1 < 0 || board[r][c - 1] == '#' || board[r][c - 1] == '|' || board[r][c - 1] == '7' || board[r][c - 1] == 'J') {
-                        possiblePieces.remove('-');
-                        possiblePieces.remove('7');
-                        possiblePieces.remove('J');
-                    }
+                    if (possibilitiesMap.containsKey(key(r, c))) {
+                        possiblePieces = possibilitiesMap.get(key(r, c));
+                        Set<Character> newPossiblePieces = new HashSet<>();
 
-                    if (r + 1 >= board.length || board[r + 1][c] == '#' || board[r + 1][c] == 'F' || board[r + 1][c] == '7' || board[r + 1][c] == '-') {
-                        possiblePieces.remove('|');
-                        possiblePieces.remove('F');
-                        possiblePieces.remove('7');
-                    }
+                        for (char piece : possiblePieces) {
+                            Set<Character> up = possibilitiesMap.get(key(r - 1, c));
+                            Set<Character> down = possibilitiesMap.get(key(r + 1, c));
+                            Set<Character> left = possibilitiesMap.get(key(r, c - 1));
+                            Set<Character> right = possibilitiesMap.get(key(r, c + 1));
 
-                    if (c + 1 >= board[r].length || board[r][c + 1] == '#' || board[r][c + 1] == '|' || board[r][c + 1] == 'F' || board[r][c + 1] == 'L') {
-                        possiblePieces.remove('-');
-                        possiblePieces.remove('F');
-                        possiblePieces.remove('L');
-                    }
+                            switch (piece) {
+                            case '|':
+                                if (board[r - 1][c] == '|' || board[r - 1][c] == '7' || board[r - 1][c] == 'F' || (up != null && (up.contains('|') || up.contains('7') || up.contains('F')))) {
+                                    if (board[r + 1][c] == '|' || board[r + 1][c] == 'L' || board[r + 1][c] == 'J' || (down != null && (down.contains('|') || down.contains('L') || down.contains('J')))) {
+                                        if (c == 0 || board[r][c - 1] == '|' || board[r][c - 1] == '7' || board[r][c - 1] == 'J' || board[r][c - 1] == '#' || (left != null && (left.contains('|') || left.contains('7') || left.contains('J')))) {
+                                            if (c == board[r].length - 1 || board[r][c + 1] == '|' || board[r][c + 1] == 'F' || board[r][c + 1] == 'L' || board[r][c + 1] == '#' || (right != null && (right.contains('|') || right.contains('F') || right.contains('L')))) {
+                                                newPossiblePieces.add(piece);
+                                            }
+                                        }
+                                    }
+                                }
+                                break;
+                            case '-':
+                                if (board[r][c - 1] == '-' || board[r][c - 1] == 'L' || board[r][c - 1] == 'F' || (left != null && (left.contains('-') || left.contains('L') || left.contains('F')))) {
+                                    if (board[r][c + 1] == '-' || board[r][c + 1] == '7' || board[r][c + 1] == 'J' || (right != null && (right.contains('-') || right.contains('7') || right.contains('J')))) {
+                                        if (r == 0 || board[r - 1][c] == '-' || board[r - 1][c] == 'J' || board[r - 1][c] == 'L' || board[r - 1][c] == '#' || (up != null && (up.contains('-') || up.contains('J') || up.contains('L')))) {
+                                            if (r == board.length - 1 || board[r + 1][c] == '-' || board[r + 1][c] == 'F' || board[r + 1][c] == '7' || board[r + 1][c] == '#' || (down != null && (down.contains('-') || down.contains('F') || down.contains('7')))) {
+                                                newPossiblePieces.add(piece);
+                                            }
+                                        }
+                                    }
+                                }
+                                break;
+                            case 'F':
+                                if (board[r + 1][c] == '|' || board[r + 1][c] == 'L' || board[r + 1][c] == 'J' || (down != null && (down.contains('|') || down.contains('L') || down.contains('J')))) {
+                                    if (board[r][c + 1] == '-' || board[r][c + 1] == '7' || board[r][c + 1] == 'J' || (right != null && (right.contains('-') || right.contains('7') || right.contains('J')))) {
+                                        if (r == 0 || board[r - 1][c] == '-' || board[r - 1][c] == 'J' || board[r - 1][c] == 'L' || board[r - 1][c] == '#' || (up != null && (up.contains('-') || up.contains('J') || up.contains('L')))) {
+                                            if (c == 0 || board[r][c - 1] == '|' || board[r][c - 1] == '7' || board[r][c - 1] == 'J' || board[r][c - 1] == '#' || (left != null && (left.contains('|') || left.contains('7') || left.contains('J')))) {
+                                                newPossiblePieces.add(piece);
+                                            }
+                                        }
+                                    }
+                                }
+                                break;
+                            case '7':
+                                if (board[r + 1][c] == '|' || board[r + 1][c] == 'L' || board[r + 1][c] == 'J' || (down != null && (down.contains('|') || down.contains('L') || down.contains('J')))) {
+                                    if (board[r][c - 1] == '-' || board[r][c - 1] == 'L' || board[r][c - 1] == 'F' || (left != null && (left.contains('-') || left.contains('L') || left.contains('F')))) {
+                                        if (r == 0 || board[r - 1][c] == '-' || board[r - 1][c] == 'J' || board[r - 1][c] == 'L' || board[r - 1][c] == '#' || (up != null && (up.contains('-') || up.contains('J') || up.contains('L')))) {
+                                            if (c == board[r].length - 1 || board[r][c + 1] == '|' || board[r][c + 1] == 'F' || board[r][c + 1] == 'L' || board[r][c + 1] == '#' || (right != null && (right.contains('|') || right.contains('F') || right.contains('L')))) {
+                                                newPossiblePieces.add(piece);
+                                            }
+                                        }
+                                    }
+                                }
+                                break;
+                            case 'L':
+                                if (board[r - 1][c] == '|' || board[r - 1][c] == '7' || board[r - 1][c] == 'F' || (up != null && (up.contains('|') || up.contains('7') || up.contains('F')))) {
+                                    if (board[r][c + 1] == '-' || board[r][c + 1] == '7' || board[r][c + 1] == 'J' || (right != null && (right.contains('-') || right.contains('7') || right.contains('J')))) {
+                                        if (r == board.length - 1 || board[r + 1][c] == '-' || board[r + 1][c] == 'F' || board[r + 1][c] == '7' || board[r + 1][c] == '#' || (down != null && (down.contains('-') || down.contains('F') || down.contains('7')))) {
+                                            if (c == 0 || board[r][c - 1] == '|' || board[r][c - 1] == '7' || board[r][c - 1] == 'J' || board[r][c - 1] == '#' || (left != null && (left.contains('|') || left.contains('7') || left.contains('J')))) {
+                                                newPossiblePieces.add(piece);
+                                            }
+                                        }
+                                    }
+                                }
+                                break;
+                            case 'J':
+                                if (board[r - 1][c] == '|' || board[r - 1][c] == '7' || board[r - 1][c] == 'F' || (up != null && (up.contains('|') || up.contains('7') || up.contains('F')))) {
+                                    if (board[r][c - 1] == '-' || board[r][c - 1] == 'L' || board[r][c - 1] == 'F' || (left != null && (left.contains('-') || left.contains('L') || left.contains('F')))) {
+                                        if (r == board.length - 1 || board[r + 1][c] == '-' || board[r + 1][c] == 'F' || board[r + 1][c] == '7' || board[r + 1][c] == '#' || (down != null && (down.contains('-') || down.contains('F') || down.contains('7')))) {
+                                            if (c == board[r].length - 1 || board[r][c + 1] == '|' || board[r][c + 1] == 'F' || board[r][c + 1] == 'L' || board[r][c + 1] == '#' || (right != null && (right.contains('|') || right.contains('F') || right.contains('L')))) {
+                                                newPossiblePieces.add(piece);
+                                            }
+                                        }
+                                    }
+                                }
+                                break;
+                            default:
+                                continue;
+                            }
+                        }
 
-                    if (possiblePieces.size() == 1) {
-                        Character piece = possiblePieces.iterator().next();
-                        board[r][c] = piece;
+                        if (newPossiblePieces.size() == 0) {
+                            System.out.println("wtf");
+                        }
+
+                        if (newPossiblePieces.size() == 1) {
+                            Character piece = newPossiblePieces.iterator().next();
+                            possibilitiesMap.remove(key(r, c));
+                            board[r][c] = piece;
+                        } else {
+                            possibilitiesMap.put(key(r, c), newPossiblePieces);
+                        }
                     } else {
-                        possibilitiesMap.put(key(r, c), possiblePieces);
+                        possiblePieces = new HashSet<>(Set.of('|', '-', 'F', '7', 'L', 'J'));
+
+                        if (r - 1 < 0 || board[r - 1][c] == '#' || board[r - 1][c] == 'L' || board[r - 1][c] == 'J' || board[r - 1][c] == '-') {
+                            possiblePieces.remove('|');
+                            possiblePieces.remove('L');
+                            possiblePieces.remove('J');
+                        }
+
+                        if (c - 1 < 0 || board[r][c - 1] == '#' || board[r][c - 1] == '|' || board[r][c - 1] == '7' || board[r][c - 1] == 'J') {
+                            possiblePieces.remove('-');
+                            possiblePieces.remove('7');
+                            possiblePieces.remove('J');
+                        }
+
+                        if (r + 1 >= board.length || board[r + 1][c] == '#' || board[r + 1][c] == 'F' || board[r + 1][c] == '7' || board[r + 1][c] == '-') {
+                            possiblePieces.remove('|');
+                            possiblePieces.remove('F');
+                            possiblePieces.remove('7');
+                        }
+
+                        if (c + 1 >= board[r].length || board[r][c + 1] == '#' || board[r][c + 1] == '|' || board[r][c + 1] == 'F' || board[r][c + 1] == 'L') {
+                            possiblePieces.remove('-');
+                            possiblePieces.remove('F');
+                            possiblePieces.remove('L');
+                        }
+
+                        if (possiblePieces.size() == 1) {
+                            Character piece = possiblePieces.iterator().next();
+                            board[r][c] = piece;
+                        } else {
+                            possibilitiesMap.put(key(r, c), possiblePieces);
+                        }
                     }
                 }
             }
-        } while (possibilitiesMap.size() > 0);
+        }
+
+        Set<String> visited = new HashSet<>();
+
+        int startR = 0;
+        int startC = 0;
+
+        for (int i = 0; i < board[0].length; i++) {
+            if (board[0][i] == 'F') {
+                startC = i;
+                break;
+            }
+        }
+
+        board = solve(Integer.MAX_VALUE, Integer.MAX_VALUE, startR, startC, board, possibilitiesMap, visited, startR, startC);
 
         return countBoard(board);
+    }
+
+    private char[][] solve(int prevR, int prevC, int r, int c, char[][] board, Map<String, Set<Character>> possibilitiesMap, Set<String> visited, int startR, int startC) {
+        // System.out.println("(" + r + "," + c + ")");
+        // printBoard(board);
+
+        if (r == startR && c == startC && validBoard(board)) {
+            return board;
+        }
+
+        if (visited.contains(key(r, c))) {
+            return null;
+        }
+
+        visited.add(key(r, c));
+
+        char[][] retVal = null;
+
+        board = Arrays.stream(board).map(char[]::clone).toArray(char[][]::new);
+        char currentVal = board[r][c];
+
+        switch (currentVal) {
+        case '|':
+            if (r - 1 == prevR) {
+                retVal = solve(r, c, r + 1, c, board, possibilitiesMap, visited, startR, startC);
+            } else if (r + 1 == prevR) {
+                retVal = solve(r, c, r - 1, c, board, possibilitiesMap, visited, startR, startC);
+            }
+            break;
+        case '-':
+            if (c - 1 == prevC) {
+                retVal = solve(r, c, r, c + 1, board, possibilitiesMap, visited, startR, startC);
+            } else if (c + 1 == prevC) {
+                retVal = solve(r, c, r, c - 1, board, possibilitiesMap, visited, startR, startC);
+            }
+            break;
+        case 'F':
+            if ((r == startR && c == startC) || r + 1 == prevR) {
+                retVal = solve(r, c, r, c + 1, board, possibilitiesMap, visited, startR, startC);
+            } else if (c + 1 == prevC) {
+                retVal = solve(r, c, r + 1, c, board, possibilitiesMap, visited, startR, startC);
+            }
+            break;
+        case '7':
+            if (r + 1 == prevR) {
+                retVal = solve(r, c, r, c - 1, board, possibilitiesMap, visited, startR, startC);
+            } else if (c - 1 == prevC) {
+                retVal = solve(r, c, r + 1, c, board, possibilitiesMap, visited, startR, startC);
+            }
+            break;
+        case 'L':
+            if (r - 1 == prevR) {
+                retVal = solve(r, c, r, c + 1, board, possibilitiesMap, visited, startR, startC);
+            } else if (c + 1 == prevC) {
+                retVal = solve(r, c, r - 1, c, board, possibilitiesMap, visited, startR, startC);
+            }
+            break;
+        case 'J':
+            if (r - 1 == prevR) {
+                retVal = solve(r, c, r, c - 1, board, possibilitiesMap, visited, startR, startC);
+            } else if (c - 1 == prevC) {
+                retVal = solve(r, c, r - 1, c, board, possibilitiesMap, visited, startR, startC);
+            }
+            break;
+        case '.': {
+            Set<Character> possibleCharacters = possibilitiesMap.get(key(r, c));
+
+            for (char ch : possibleCharacters) {
+                retVal = null;
+                board[r][c] = ch;
+                switch (ch) {
+                case '|':
+                    if (r - 1 == prevR && topBits.contains(board[r - 1][c])) {
+                        retVal = solve(r, c, r + 1, c, board, possibilitiesMap, visited, startR, startC);
+                    } else if (r + 1 == prevR && bottomBits.contains(board[r + 1][c])) {
+                        retVal = solve(r, c, r - 1, c, board, possibilitiesMap, visited, startR, startC);
+                    }
+                    break;
+                case '-':
+                    if (c - 1 == prevC && leftBits.contains(board[r][c - 1])) {
+                        retVal = solve(r, c, r, c + 1, board, possibilitiesMap, visited, startR, startC);
+                    } else if (c + 1 == prevC && rightBits.contains(board[r][c + 1])) {
+                        retVal = solve(r, c, r, c - 1, board, possibilitiesMap, visited, startR, startC);
+                    }
+                    break;
+                case 'F':
+                    if (r + 1 == prevR && bottomBits.contains(board[r + 1][c])) {
+                        retVal = solve(r, c, r, c + 1, board, possibilitiesMap, visited, startR, startC);
+                    } else if (c + 1 == prevC && rightBits.contains(board[r][c + 1])) {
+                        retVal = solve(r, c, r + 1, c, board, possibilitiesMap, visited, startR, startC);
+                    }
+                    break;
+                case '7':
+                    if (r + 1 == prevR && bottomBits.contains(board[r + 1][c])) {
+                        retVal = solve(r, c, r, c - 1, board, possibilitiesMap, visited, startR, startC);
+                    } else if (c - 1 == prevC && leftBits.contains(board[r][c - 1])) {
+                        retVal = solve(r, c, r + 1, c, board, possibilitiesMap, visited, startR, startC);
+                    }
+                    break;
+                case 'L':
+                    if (r - 1 == prevR && topBits.contains(board[r - 1][c])) {
+                        retVal = solve(r, c, r, c + 1, board, possibilitiesMap, visited, startR, startC);
+                    } else if (c + 1 == prevC && rightBits.contains(board[r][c + 1])) {
+                        retVal = solve(r, c, r - 1, c, board, possibilitiesMap, visited, startR, startC);
+                    }
+                    break;
+                case 'J':
+                    if (r - 1 == prevR && topBits.contains(board[r - 1][c])) {
+                        retVal = solve(r, c, r, c - 1, board, possibilitiesMap, visited, startR, startC);
+                    } else if (c - 1 == prevC && leftBits.contains(board[r][c - 1])) {
+                        retVal = solve(r, c, r - 1, c, board, possibilitiesMap, visited, startR, startC);
+                    }
+                    break;
+                }
+
+                if (retVal != null) {
+                    visited.remove(key(r, c));
+                    return retVal;
+                }
+            }
+
+            visited.remove(key(r, c));
+            return null;
+        }
+        default:
+            return null;
+        }
+
+        visited.remove(key(r, c));
+        return retVal;
     }
 
     private char[][] init() {
@@ -256,6 +500,27 @@ public class PuzzleDay9 extends Puzzle {
 
     private String key(int r, int c) {
         return "" + r + "," + c;
+    }
+
+    private boolean validBoard(char[][] board) {
+        for (int r = 0; r < board.length; r++) {
+            for (int c = 0; c < board[0].length; c++) {
+                if (board[r][c] == '.') {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private void printBoard(char[][] board) {
+        for (int i = 0; i < board.length; i++) {
+            String row = new String(board[i]);
+            System.out.println(row);
+        }
+
+        System.out.println("--------------------------------");
     }
 
 }

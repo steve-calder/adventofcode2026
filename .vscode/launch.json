@@ -10,7 +10,8 @@
       "request": "launch",
       "mainClass": "com.github.stevecalder.adventofcode2026.AdventOfCode",
       "projectName": "app",
-      "args": "9"
+      "args": "9",
+      "vmArgs": "-Xss16m"
     },
     {
       "type": "java",
@@ -18,7 +19,8 @@
       "request": "launch",
       "mainClass": "com.github.stevecalder.adventofcode2026.AdventOfCode",
       "projectName": "app",
-      "args": "9 --sample"
+      "args": "9 --sample",
+      "vmArgs": "-Xss16m"
     }
   ]
 }
