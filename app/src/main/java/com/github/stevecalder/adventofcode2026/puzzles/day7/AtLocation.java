@@ -1,6 +1,7 @@
 package com.github.stevecalder.adventofcode2026.puzzles.day7;
 
 public class AtLocation implements Location {
+    @SuppressWarnings("unused")
     private String id;
     private Coords coords;
 

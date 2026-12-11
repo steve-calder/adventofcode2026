@@ -4,6 +4,7 @@ import java.util.Map;
 
 public class BetweenLocation implements Location {
 
+    @SuppressWarnings("unused")
     private String id;
     private String id1;
     private String id2;

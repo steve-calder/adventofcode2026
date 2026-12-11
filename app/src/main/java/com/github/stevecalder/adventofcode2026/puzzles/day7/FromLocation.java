@@ -3,6 +3,7 @@ package com.github.stevecalder.adventofcode2026.puzzles.day7;
 import java.util.Map;
 
 public class FromLocation implements Location {
+    @SuppressWarnings("unused")
     private String id;
     private int xOffset;
     private int yOffset;
