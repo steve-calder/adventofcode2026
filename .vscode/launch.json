@@ -10,7 +10,7 @@
       "request": "launch",
       "mainClass": "com.github.stevecalder.adventofcode2026.AdventOfCode",
       "projectName": "app",
-      "args": "10",
+      "args": "11",
       "vmArgs": "-Xss16m"
     },
     {
@@ -19,7 +19,7 @@
       "request": "launch",
       "mainClass": "com.github.stevecalder.adventofcode2026.AdventOfCode",
       "projectName": "app",
-      "args": "10 --sample",
+      "args": "11 --sample",
       "vmArgs": "-Xss16m"
     }
   ]
