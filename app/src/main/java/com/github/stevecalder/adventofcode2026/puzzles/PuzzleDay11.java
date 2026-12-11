@@ -81,36 +81,61 @@ public class PuzzleDay11 extends Puzzle {
                     lower = doMath(operator, operand, lower);
                     upper = doMath(operator, operand, upper);
 
-                    addClosed(newRanges, lower, upper);
+                    long l = Math.min(lower, upper);
+                    long u = Math.max(lower, upper);
+
+                    addClosed(newRanges, l, u);
                 } else {
                     long conditionalLower = doMath(operator, operand, lower);
                     long conditionalUpper = doMath(operator, operand, upper);
 
+                    long l = Math.min(conditionalLower, conditionalUpper);
+                    long u = Math.max(conditionalLower, conditionalUpper);
+
+                    conditionalLower = l;
+                    conditionalUpper = u;
+
                     if (conditional == '<') {
                         // what happens when range straddles the condition
-                        if (lower >= conditionalValue && upper >= conditionalValue) {
+                        if (lower >= conditionalValue) {
                             addClosed(newRanges, lower, upper);
                         }
 
-                        if (conditionalLower >= conditionalValue && conditionalUpper >= conditionalValue) {
+                        if (lower < conditionalValue && upper >= conditionalValue) {
+                            addClosed(newRanges, conditionalValue, upper);
+                        }
+
+                        if (conditionalLower >= conditionalValue) {
                             continue;
                         }
 
                         // what happens when range straddles the condition
-                        if (conditionalLower < conditionalValue && conditionalUpper < conditionalValue) {
+                        if (conditionalUpper < conditionalValue) {
                             addClosed(newRanges, conditionalLower, conditionalUpper);
                         }
+
+                        if (conditionalLower < conditionalValue && conditionalUpper >= conditionalValue) {
+                            addClosed(newRanges, conditionalLower, conditionalValue - 1);
+                        }
                     } else {
-                        if (lower <= conditionalValue && upper <= conditionalValue) {
+                        if (upper <= conditionalValue) {
                             addClosed(newRanges, lower, upper);
                         }
 
-                        if (conditionalLower <= conditionalValue && conditionalUpper <= conditionalValue) {
+                        if (upper > conditionalValue && lower <= conditionalValue) {
+                            addClosed(newRanges, lower, conditionalValue);
+                        }
+
+                        if (conditionalUpper <= conditionalValue) {
                             continue;
                         }
 
-                        if (conditionalLower > conditionalValue && conditionalUpper > conditionalValue) {
+                        if (conditionalLower > conditionalValue) {
                             addClosed(newRanges, conditionalLower, conditionalUpper);
+                        }
+
+                        if (conditionalUpper > conditionalValue && conditionalLower <= conditionalValue) {
+                            addClosed(newRanges, conditionalValue + 1, conditionalUpper);
                         }
                     }
                 }
@@ -119,7 +144,15 @@ public class PuzzleDay11 extends Puzzle {
             ranges = newRanges;
         }
 
-        return super.part2();
+        long total = 0;
+        for (Range<Long> range : ranges.asRanges()) {
+            long lower = range.lowerEndpoint();
+            long upper = range.upperEndpoint();
+
+            total = total + (upper - lower);
+        }
+
+        return total;
     }
 
     private static final DiscreteDomain<Long> DOMAIN = DiscreteDomain.longs();
